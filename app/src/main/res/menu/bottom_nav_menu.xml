@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_studio"
+        android:icon="@drawable/ic_nav_studio"
+        android:title="Studio" />
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@drawable/ic_nav_history"
+        android:title="History" />
+    <item
+        android:id="@+id/nav_languages"
+        android:icon="@drawable/ic_nav_languages"
+        android:title="Languages" />
+</menu>

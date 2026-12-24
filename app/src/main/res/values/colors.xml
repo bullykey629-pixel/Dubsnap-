@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dubsnap_navy">#0F172A</color>
+    <color name="dubsnap_indigo">#1E1B4B</color>
+    <color name="dubsnap_indigo_deep">#312E81</color>
+    <color name="dubsnap_primary">#4F46E5</color>
+    <color name="dubsnap_primary_soft">#EEF2FF</color>
+    <color name="dubsnap_primary_border">#C7D2FE</color>
+    <color name="dubsnap_teal">#0D9488</color>
+    <color name="dubsnap_teal_soft">#F0FDFA</color>
+    <color name="dubsnap_teal_border">#99F6E4</color>
+    <color name="dubsnap_emerald">#059669</color>
+    <color name="dubsnap_amber">#FBBF24</color>
+    <color name="dubsnap_amber_dark">#B45309</color>
+    <color name="dubsnap_amber_soft">#FFFBEB</color>
+    <color name="dubsnap_danger">#E11D48</color>
+    <color name="dubsnap_bg">#F3F6FD</color>
+    <color name="dubsnap_surface">#FFFFFF</color>
+    <color name="dubsnap_border">#DDE4F0</color>
+    <color name="dubsnap_text">#0F172A</color>
+    <color name="dubsnap_muted">#64748B</color>
+</resources>

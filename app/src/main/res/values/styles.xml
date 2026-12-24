@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DubSnap" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/dubsnap_primary</item>
+        <item name="colorPrimaryVariant">@color/dubsnap_indigo</item>
+        <item name="colorSecondary">@color/dubsnap_teal</item>
+        <item name="android:windowBackground">@color/dubsnap_bg</item>
+        <item name="android:statusBarColor">@color/dubsnap_navy</item>
+        <item name="android:navigationBarColor">@color/dubsnap_surface</item>
+    </style>
+</resources>

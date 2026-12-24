@@ -1,0 +1,6 @@
+{
+  "name": "DubSnap",
+  "description": "Fast multilingual video dubbing studio with automatic Gemini AI and zero-limit backup engine failover, instant MP4 export, and subtitle editor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
