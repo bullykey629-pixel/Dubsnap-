@@ -6,52 +6,63 @@
     android:background="@color/dubsnap_bg"
     android:orientation="vertical">
 
-    <!-- Branded Deep Indigo Header -->
+    <!-- Rich Deep Indigo App Top Bar (Header.tsx parity) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:background="@drawable/bg_header_gradient"
+        android:elevation="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
 
-        <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:contentDescription="@string/app_name"
-            android:src="@mipmap/ic_launcher" />
+        <FrameLayout
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="#000000"
+            android:padding="1dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/app_name"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_dubsnap_logo" />
+        </FrameLayout>
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="9dp"
             android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="-0.02"
             android:text="DubSnap"
             android:textColor="#FFFFFF"
-            android:textSize="19sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNewVideo"
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:text="+ New"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp"
+            android:text="+ New Video"
             android:textAllCaps="false"
             android:textColor="@color/dubsnap_navy"
-            android:textSize="13sp"
+            android:textSize="12.5sp"
             android:textStyle="bold"
             app:backgroundTint="@color/dubsnap_amber"
             app:cornerRadius="12dp" />
     </LinearLayout>
 
-    <!-- Conditional AdMob Banner Slot (visible ONLY during dubbing) -->
+    <!-- Conditional Google AdMob Banner Slot (visible ONLY during dubbing) -->
     <FrameLayout
         android:id="@+id/adBannerSlot"
         android:layout_width="match_parent"
@@ -61,22 +72,7 @@
         android:paddingBottom="4dp"
         android:visibility="gone" />
 
-    <!-- In-app Status Notice Banner (matches Preview toast) -->
-    <TextView
-        android:id="@+id/tvNoticeBanner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/dubsnap_primary_soft"
-        android:paddingStart="14dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="14dp"
-        android:paddingBottom="8dp"
-        android:textColor="@color/dubsnap_indigo"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <!-- Main Content Container -->
+    <!-- Main Workspace + Floating Toast Layer -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -87,22 +83,27 @@
             android:id="@+id/viewStudio"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:fillViewport="true">
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:paddingBottom="74dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:orientation="vertical">
 
-                <!-- Controls Card -->
+                <!-- Studio Control Strip (App.tsx top bar parity) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card"
+                    android:background="@color/dubsnap_surface"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp">
 
+                    <!-- Row 1: Source Lang <-> Target Lang -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -112,7 +113,7 @@
                         <Spinner
                             android:id="@+id/spinnerSourceLang"
                             android:layout_width="0dp"
-                            android:layout_height="40dp"
+                            android:layout_height="38dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_chip_indigo"
                             android:paddingStart="8dp"
@@ -121,8 +122,8 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSwapLangs"
                             style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
                             android:layout_marginStart="6dp"
                             android:layout_marginEnd="6dp"
                             android:insetTop="0dp"
@@ -131,23 +132,26 @@
                             android:padding="0dp"
                             android:text="⇄"
                             android:textColor="@color/dubsnap_primary"
-                            app:cornerRadius="10dp"
+                            android:textSize="15sp"
+                            app:backgroundTint="@color/dubsnap_primary_soft"
+                            app:cornerRadius="11dp"
                             app:strokeColor="@color/dubsnap_primary_border" />
 
                         <Spinner
                             android:id="@+id/spinnerTargetLang"
                             android:layout_width="0dp"
-                            android:layout_height="40dp"
+                            android:layout_height="38dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_chip_teal"
                             android:paddingStart="8dp"
                             android:paddingEnd="8dp" />
                     </LinearLayout>
 
+                    <!-- Row 2: Amber Voice + BG Slider -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -156,7 +160,7 @@
                             android:layout_width="0dp"
                             android:layout_height="38dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_chip_indigo"
+                            android:background="@drawable/bg_chip_amber"
                             android:paddingStart="8dp"
                             android:paddingEnd="8dp" />
 
@@ -165,503 +169,1423 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="10dp"
+                            android:fontFamily="monospace"
                             android:text="BG 10%"
-                            android:textColor="@color/dubsnap_indigo"
-                            android:textSize="12sp"
+                            android:textColor="@color/dubsnap_indigo_text"
+                            android:textSize="11.5sp"
                             android:textStyle="bold" />
 
                         <SeekBar
                             android:id="@+id/seekBgVolume"
-                            android:layout_width="96dp"
+                            android:layout_width="98dp"
                             android:layout_height="wrap_content"
                             android:max="40"
-                            android:progress="10" />
+                            android:progress="10"
+                            android:progressDrawable="@drawable/seekbar_studio"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_thumb_studio" />
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/toggleEngine"
+                    <!-- Row 3: Color-coded Engine Mode Segmented Control -->
+                    <LinearLayout
+                        android:id="@+id/layoutEngineSegmented"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        app:checkedButton="@id/btnEngineAuto"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
+                        android:layout_height="38dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_segmented_track"
+                        android:orientation="horizontal"
+                        android:padding="3dp">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnEngineAuto"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="0dp"
-                            android:layout_height="36dp"
+                            android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
                             android:text="Auto"
                             android:textAllCaps="false"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="9dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnEngineGemini"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="0dp"
-                            android:layout_height="36dp"
+                            android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
-                            android:text="Gemini AI"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
+                            android:text="Gemini"
                             android:textAllCaps="false"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="9dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnEngineBackup"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="0dp"
-                            android:layout_height="36dp"
+                            android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
                             android:text="Backup"
                             android:textAllCaps="false"
-                            android:textSize="12sp" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="9dp" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <!-- Video Player Card (Native Media3 ExoPlayer — ZERO WebView!) -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/dubsnap_border" />
+
+                <!-- Studio Cards Container -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_card"
                     android:orientation="vertical"
                     android:padding="12dp">
 
-                    <!-- Empty Video State -->
+                    <!-- VIDEO STAGE CARD (VideoStage.tsx parity) -->
                     <LinearLayout
-                        android:id="@+id/layoutEmptyVideo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_chip_indigo"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="24dp">
+                        android:background="@drawable/bg_card_24"
+                        android:orientation="vertical">
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <!-- EMPTY VIDEO STATE -->
+                        <LinearLayout
+                            android:id="@+id/layoutEmptyVideo"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="Dub any video into 22+ languages"
-                            android:textColor="@color/dubsnap_navy"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
+                            android:orientation="vertical"
+                            android:padding="14dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                            <!-- Lush Indigo-Violet-Teal Dashed Dropzone -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_dropzone"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingStart="18dp"
+                                android:paddingTop="24dp"
+                                android:paddingEnd="18dp"
+                                android:paddingBottom="24dp">
+
+                                <!-- Colorful Studio 11-bar Waveform Mark -->
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="46dp"
+                                    android:background="@drawable/bg_wave_mark"
+                                    android:elevation="2dp"
+                                    android:gravity="center"
+                                    android:orientation="horizontal"
+                                    android:paddingStart="14dp"
+                                    android:paddingEnd="14dp">
+
+                                    <View android:layout_width="3.5dp" android:layout_height="12dp" android:background="#818CF8" />
+                                    <View android:layout_width="3.5dp" android:layout_height="20dp" android:layout_marginStart="3.5dp" android:background="#6366F1" />
+                                    <View android:layout_width="3.5dp" android:layout_height="28dp" android:layout_marginStart="3.5dp" android:background="#4F46E5" />
+                                    <View android:layout_width="3.5dp" android:layout_height="16dp" android:layout_marginStart="3.5dp" android:background="#7C3AED" />
+                                    <View android:layout_width="3.5dp" android:layout_height="32dp" android:layout_marginStart="3.5dp" android:background="#0EA5E9" />
+                                    <View android:layout_width="3.5dp" android:layout_height="24dp" android:layout_marginStart="3.5dp" android:background="#0D9488" />
+                                    <View android:layout_width="3.5dp" android:layout_height="30dp" android:layout_marginStart="3.5dp" android:background="#10B981" />
+                                    <View android:layout_width="3.5dp" android:layout_height="18dp" android:layout_marginStart="3.5dp" android:background="#F59E0B" />
+                                    <View android:layout_width="3.5dp" android:layout_height="26dp" android:layout_marginStart="3.5dp" android:background="#F97316" />
+                                    <View android:layout_width="3.5dp" android:layout_height="14dp" android:layout_marginStart="3.5dp" android:background="#EC4899" />
+                                    <View android:layout_width="3.5dp" android:layout_height="10dp" android:layout_marginStart="3.5dp" android:background="#A855F7" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="16dp"
+                                    android:gravity="center"
+                                    android:letterSpacing="-0.02"
+                                    android:text="Dub any video into another language"
+                                    android:textColor="@color/dubsnap_navy"
+                                    android:textSize="21sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:gravity="center"
+                                    android:lineSpacingExtra="2dp"
+                                    android:text="Translate speech, generate natural voiceovers, and export full MP4 videos — with an unlimited backup engine whenever Gemini hits a limit."
+                                    android:textColor="@color/dubsnap_secondary"
+                                    android:textSize="13sp" />
+
+                                <!-- Upload Video + Paste URL Row -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="18dp"
+                                    android:gravity="center"
+                                    android:orientation="horizontal">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnPickVideo"
+                                        android:layout_width="0dp"
+                                        android:layout_height="44dp"
+                                        android:layout_weight="1.15"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:text="Upload Video"
+                                        android:textAllCaps="false"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="13.5sp"
+                                        android:textStyle="bold"
+                                        app:backgroundTint="@color/dubsnap_primary"
+                                        app:cornerRadius="12dp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnPasteUrl"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="44dp"
+                                        android:layout_marginStart="8dp"
+                                        android:layout_weight="0.9"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:text="Paste URL"
+                                        android:textAllCaps="false"
+                                        android:textColor="@color/dubsnap_indigo"
+                                        android:textSize="13.5sp"
+                                        android:textStyle="bold"
+                                        app:backgroundTint="#FFFFFF"
+                                        app:cornerRadius="12dp"
+                                        app:strokeColor="#CBD5E1" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="12dp"
+                                    android:text="MP4 · WebM · MOV · MKV · Up to 150 MB"
+                                    android:textColor="@color/dubsnap_muted"
+                                    android:textSize="11.5sp" />
+
+                                <!-- Expandable Inline URL Drawer (VideoStage.tsx parity) -->
+                                <LinearLayout
+                                    android:id="@+id/layoutUrlForm"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="14dp"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <EditText
+                                        android:id="@+id/etVideoUrl"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="42dp"
+                                        android:background="@drawable/bg_seg_dub"
+                                        android:hint="https://example.com/clip.mp4"
+                                        android:inputType="textUri"
+                                        android:paddingStart="12dp"
+                                        android:paddingEnd="12dp"
+                                        android:textColor="@color/dubsnap_navy"
+                                        android:textSize="13.5sp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnLoadUrl"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="40dp"
+                                        android:layout_marginTop="8dp"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:text="Load Video"
+                                        android:textAllCaps="false"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="13sp"
+                                        android:textStyle="bold"
+                                        app:backgroundTint="@color/dubsnap_teal"
+                                        app:cornerRadius="12dp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- Warm Demo Preview Bar with Real Studio Thumbnail -->
+                            <LinearLayout
+                                android:id="@+id/layoutDemoBar"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:background="@drawable/bg_demo_bar"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <LinearLayout
+                                    android:id="@+id/btnDemoRow"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <com.google.android.material.card.MaterialCardView
+                                        android:layout_width="104dp"
+                                        android:layout_height="58dp"
+                                        app:cardBackgroundColor="@color/dubsnap_navy"
+                                        app:cardCornerRadius="10dp"
+                                        app:cardElevation="0dp"
+                                        app:strokeColor="@color/dubsnap_teal_border"
+                                        app:strokeWidth="1dp">
+
+                                        <FrameLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="match_parent">
+
+                                            <ImageView
+                                                android:layout_width="match_parent"
+                                                android:layout_height="match_parent"
+                                                android:contentDescription="Studio walkthrough demo"
+                                                android:scaleType="centerCrop"
+                                                android:src="@drawable/demo_presenter" />
+
+                                            <View
+                                                android:layout_width="match_parent"
+                                                android:layout_height="match_parent"
+                                                android:background="#401E1B4B" />
+
+                                            <TextView
+                                                android:layout_width="28dp"
+                                                android:layout_height="28dp"
+                                                android:layout_gravity="center"
+                                                android:background="@drawable/bg_circle_teal_play"
+                                                android:gravity="center"
+                                                android:paddingStart="2dp"
+                                                android:text="▶"
+                                                android:textColor="#FFFFFF"
+                                                android:textSize="11sp" />
+                                        </FrameLayout>
+                                    </com.google.android.material.card.MaterialCardView>
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="12dp"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:ellipsize="end"
+                                            android:singleLine="true"
+                                            android:text="Studio walkthrough demo"
+                                            android:textColor="@color/dubsnap_navy"
+                                            android:textSize="14sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="2dp"
+                                            android:fontFamily="monospace"
+                                            android:text="00:12.0 · English · 3 lines"
+                                            android:textColor="@color/dubsnap_secondary"
+                                            android:textSize="11.5sp" />
+                                    </LinearLayout>
+                                </LinearLayout>
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnLoadDemo"
+                                    style="@style/Widget.Material3.Button.TonalButton"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="38dp"
+                                    android:layout_marginTop="10dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:text="▶  Try Demo Video"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/dubsnap_teal_dark"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold"
+                                    app:backgroundTint="@color/dubsnap_teal_chip"
+                                    app:cornerRadius="11dp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- ACTIVE VIDEO MONITOR STATE -->
+                        <LinearLayout
+                            android:id="@+id/layoutActiveVideo"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center"
-                            android:text="Native ExoPlayer preview, fast AI + backup voiceover, and instant full MP4 export."
-                            android:textColor="@color/dubsnap_muted"
-                            android:textSize="13sp" />
+                            android:orientation="vertical"
+                            android:visibility="gone">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPickVideo"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:layout_marginTop="16dp"
-                            android:text="Pick Video from Phone"
-                            android:textAllCaps="false"
-                            android:textStyle="bold"
-                            app:backgroundTint="@color/dubsnap_primary"
-                            app:cornerRadius="12dp" />
+                            <!-- Midnight Indigo Monitor Bezel -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_monitor_bezel"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingStart="14dp"
+                                android:paddingTop="9dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="9dp">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPasteUrl"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="44dp"
-                            android:layout_marginTop="8dp"
-                            android:text="Paste Video URL (.mp4 / .webm)"
-                            android:textAllCaps="false"
-                            android:textColor="@color/dubsnap_indigo"
-                            app:cornerRadius="12dp"
-                            app:strokeColor="@color/dubsnap_primary_border" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🎬"
+                                    android:textSize="12sp" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnLoadDemo"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="44dp"
-                            android:layout_marginTop="8dp"
-                            android:text="Try Demo Video (English → Hindi)"
-                            android:textAllCaps="false"
-                            android:textColor="@color/dubsnap_teal"
-                            app:backgroundTint="@color/dubsnap_teal_soft"
-                            app:cornerRadius="12dp" />
+                                <TextView
+                                    android:id="@+id/tvFileName"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="7dp"
+                                    android:layout_weight="1"
+                                    android:ellipsize="middle"
+                                    android:singleLine="true"
+                                    android:text="video.mp4 · 00:12.0"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvReplaceVideo"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:paddingStart="10dp"
+                                    android:paddingTop="3dp"
+                                    android:paddingBottom="3dp"
+                                    android:text="Replace"
+                                    android:textColor="@color/dubsnap_amber_light"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <!-- Cinema Video Frame -->
+                            <FrameLayout
+                                android:id="@+id/frameVideoStage"
+                                android:layout_width="match_parent"
+                                android:layout_height="220dp"
+                                android:background="@color/dubsnap_cinema">
+
+                                <androidx.media3.ui.PlayerView
+                                    android:id="@+id/playerView"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    app:show_buffering="when_playing"
+                                    app:use_controller="false" />
+
+                                <!-- Scrim Captions Pill -->
+                                <TextView
+                                    android:id="@+id/tvCaptionOverlay"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="bottom|center_horizontal"
+                                    android:layout_marginStart="16dp"
+                                    android:layout_marginEnd="16dp"
+                                    android:layout_marginBottom="12dp"
+                                    android:background="@drawable/bg_caption_scrim"
+                                    android:gravity="center"
+                                    android:paddingStart="12dp"
+                                    android:paddingTop="5dp"
+                                    android:paddingEnd="12dp"
+                                    android:paddingBottom="5dp"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="13sp"
+                                    android:visibility="gone" />
+                            </FrameLayout>
+
+                            <!-- Custom Colorful Transport Deck (VideoStage.tsx parity) -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@color/dubsnap_surface"
+                                android:orientation="vertical"
+                                android:paddingStart="12dp"
+                                android:paddingTop="8dp"
+                                android:paddingEnd="12dp"
+                                android:paddingBottom="10dp">
+
+                                <!-- Indigo-to-Sky Scrubber Row -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/tvCurrentTime"
+                                        android:layout_width="48dp"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="monospace"
+                                        android:text="00:00.0"
+                                        android:textColor="@color/dubsnap_primary"
+                                        android:textSize="11sp"
+                                        android:textStyle="bold" />
+
+                                    <SeekBar
+                                        android:id="@+id/seekVideoTimeline"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:max="1000"
+                                        android:progress="0"
+                                        android:progressDrawable="@drawable/seekbar_studio"
+                                        android:splitTrack="false"
+                                        android:thumb="@drawable/seekbar_thumb_studio" />
+
+                                    <TextView
+                                        android:id="@+id/tvTotalDuration"
+                                        android:layout_width="48dp"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="monospace"
+                                        android:gravity="end"
+                                        android:text="00:12.0"
+                                        android:textColor="@color/dubsnap_muted"
+                                        android:textSize="11sp" />
+                                </LinearLayout>
+
+                                <!-- Transport Row 1: -2s, Play, +2s, Mute, Captions, Speed -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnBack2s"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="34dp"
+                                        android:layout_height="36dp"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minWidth="0dp"
+                                        android:padding="0dp"
+                                        android:text="-2s"
+                                        android:textAllCaps="false"
+                                        android:textColor="@color/dubsnap_primary"
+                                        android:textSize="11.5sp"
+                                        android:textStyle="bold"
+                                        app:cornerRadius="10dp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnPlayPause"
+                                        android:layout_width="42dp"
+                                        android:layout_height="36dp"
+                                        android:layout_marginStart="4dp"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minWidth="0dp"
+                                        android:padding="0dp"
+                                        android:text="▶"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="14sp"
+                                        app:backgroundTint="@color/dubsnap_primary"
+                                        app:cornerRadius="11dp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnFwd2s"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="34dp"
+                                        android:layout_height="36dp"
+                                        android:layout_marginStart="4dp"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minWidth="0dp"
+                                        android:padding="0dp"
+                                        android:text="+2s"
+                                        android:textAllCaps="false"
+                                        android:textColor="@color/dubsnap_primary"
+                                        android:textSize="11.5sp"
+                                        android:textStyle="bold"
+                                        app:cornerRadius="10dp" />
+
+                                    <View
+                                        android:layout_width="1dp"
+                                        android:layout_height="18dp"
+                                        android:layout_marginStart="4dp"
+                                        android:layout_marginEnd="6dp"
+                                        android:background="@color/dubsnap_border" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnMuteToggle"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="36dp"
+                                        android:layout_weight="1"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minWidth="0dp"
+                                        android:paddingStart="6dp"
+                                        android:paddingEnd="6dp"
+                                        android:text="Sound"
+                                        android:textAllCaps="false"
+                                        android:textColor="@color/dubsnap_secondary"
+                                        android:textSize="11.5sp"
+                                        android:textStyle="bold"
+                                        app:cornerRadius="10dp"
+                                        app:strokeColor="@color/dubsnap_border" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnCaptionsToggle"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="36dp"
+                                        android:layout_marginStart="5dp"
+                                        android:layout_weight="1.15"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minWidth="0dp"
+                                        android:paddingStart="6dp"
+                                        android:paddingEnd="6dp"
+                                        android:text="Captions"
+                                        android:textAllCaps="false"
+                                        android:textColor="@color/dubsnap_teal_dark"
+                                        android:textSize="11.5sp"
+                                        android:textStyle="bold"
+                                        app:backgroundTint="@color/dubsnap_teal_soft"
+                                        app:cornerRadius="10dp"
+                                        app:strokeColor="@color/dubsnap_teal_border" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnSpeedToggle"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="48dp"
+                                        android:layout_height="36dp"
+                                        android:layout_marginStart="5dp"
+                                        android:fontFamily="monospace"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minWidth="0dp"
+                                        android:padding="0dp"
+                                        android:text="1x"
+                                        android:textAllCaps="false"
+                                        android:textColor="@color/dubsnap_indigo"
+                                        android:textSize="11.5sp"
+                                        android:textStyle="bold"
+                                        app:backgroundTint="#F5F7FF"
+                                        app:cornerRadius="10dp"
+                                        app:strokeColor="@color/dubsnap_border" />
+                                </LinearLayout>
+
+                                <!-- A/B Audio Track Segmented Switch (Original Audio / Dubbed Audio) -->
+                                <LinearLayout
+                                    android:id="@+id/toggleTrackMode"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="38dp"
+                                    android:layout_marginTop="8dp"
+                                    android:background="@drawable/bg_track_switch"
+                                    android:orientation="horizontal"
+                                    android:padding="3dp">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnTrackOriginal"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_weight="1"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minHeight="0dp"
+                                        android:padding="0dp"
+                                        android:text="Original Audio"
+                                        android:textAllCaps="false"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold"
+                                        app:cornerRadius="9dp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnTrackDubbed"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="match_parent"
+                                        android:layout_weight="1"
+                                        android:enabled="false"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minHeight="0dp"
+                                        android:padding="0dp"
+                                        android:text="Dubbed Audio"
+                                        android:textAllCaps="false"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold"
+                                        app:cornerRadius="9dp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:background="@color/dubsnap_border" />
+
+                            <!-- Action & Export Footer -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_footer_strip"
+                                android:orientation="vertical"
+                                android:paddingStart="12dp"
+                                android:paddingTop="10dp"
+                                android:paddingEnd="12dp"
+                                android:paddingBottom="12dp">
+
+                                <!-- Live Progress Bar + Elapsed -->
+                                <LinearLayout
+                                    android:id="@+id/layoutProgress"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="8dp"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:id="@+id/tvProgressLabel"
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:text="Dubbing..."
+                                            android:textColor="@color/dubsnap_indigo"
+                                            android:textSize="12sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:id="@+id/tvProgressMeta"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="monospace"
+                                            android:text="10% · 0.0s"
+                                            android:textColor="@color/dubsnap_primary"
+                                            android:textSize="11.5sp"
+                                            android:textStyle="bold" />
+                                    </LinearLayout>
+
+                                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                                        android:id="@+id/progressBar"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="6dp"
+                                        android:max="100"
+                                        app:indicatorColor="@color/dubsnap_primary"
+                                        app:trackColor="#E0E7FF"
+                                        app:trackCornerRadius="999dp"
+                                        app:trackThickness="7dp" />
+                                </LinearLayout>
+
+                                <!-- Initial Primary Action: Dub Video Now -->
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnDubNow"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="46dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:text="⚡  Dub Video Now"
+                                    android:textAllCaps="false"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold"
+                                    app:backgroundTint="@color/dubsnap_primary"
+                                    app:cornerRadius="12dp" />
+
+                                <!-- Export Panel (Re-dub / WAV / SRT + Dominant Download MP4) -->
+                                <LinearLayout
+                                    android:id="@+id/layoutExportButtons"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal">
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnRedubVideo"
+                                            style="@style/Widget.Material3.Button.OutlinedButton"
+                                            android:layout_width="0dp"
+                                            android:layout_height="40dp"
+                                            android:layout_weight="1"
+                                            android:insetTop="0dp"
+                                            android:insetBottom="0dp"
+                                            android:text="↻ Re-dub"
+                                            android:textAllCaps="false"
+                                            android:textColor="@color/dubsnap_indigo_text"
+                                            android:textSize="12sp"
+                                            android:textStyle="bold"
+                                            app:backgroundTint="@color/dubsnap_primary_soft"
+                                            app:cornerRadius="11dp"
+                                            app:strokeColor="@color/dubsnap_primary_border" />
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnExportWav"
+                                            style="@style/Widget.Material3.Button.OutlinedButton"
+                                            android:layout_width="0dp"
+                                            android:layout_height="40dp"
+                                            android:layout_marginStart="6dp"
+                                            android:layout_weight="1"
+                                            android:insetTop="0dp"
+                                            android:insetBottom="0dp"
+                                            android:text="WAV"
+                                            android:textAllCaps="false"
+                                            android:textColor="@color/dubsnap_amber_dark"
+                                            android:textSize="12sp"
+                                            android:textStyle="bold"
+                                            app:backgroundTint="@color/dubsnap_amber_soft"
+                                            app:cornerRadius="11dp"
+                                            app:strokeColor="@color/dubsnap_amber_light" />
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnExportSrt"
+                                            style="@style/Widget.Material3.Button.OutlinedButton"
+                                            android:layout_width="0dp"
+                                            android:layout_height="40dp"
+                                            android:layout_marginStart="6dp"
+                                            android:layout_weight="1"
+                                            android:insetTop="0dp"
+                                            android:insetBottom="0dp"
+                                            android:text="SRT"
+                                            android:textAllCaps="false"
+                                            android:textColor="@color/dubsnap_teal_dark"
+                                            android:textSize="12sp"
+                                            android:textStyle="bold"
+                                            app:backgroundTint="@color/dubsnap_teal_soft"
+                                            app:cornerRadius="11dp"
+                                            app:strokeColor="@color/dubsnap_teal_border" />
+                                    </LinearLayout>
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnDownloadMp4"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="46dp"
+                                        android:layout_marginTop="8dp"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:text="⬇  Download MP4"
+                                        android:textAllCaps="false"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="14sp"
+                                        android:textStyle="bold"
+                                        app:backgroundTint="@color/dubsnap_emerald"
+                                        app:cornerRadius="12dp" />
+
+                                    <TextView
+                                        android:id="@+id/tvExportMeta"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="6dp"
+                                        android:ellipsize="middle"
+                                        android:fontFamily="monospace"
+                                        android:singleLine="true"
+                                        android:text="Ready: dubbed_video.mp4"
+                                        android:textColor="@color/dubsnap_muted"
+                                        android:textSize="11sp"
+                                        android:visibility="gone" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Active Video State -->
+                    <!-- WAVEFORM TIMELINE CARD (WaveformTimeline.tsx parity) -->
                     <LinearLayout
-                        android:id="@+id/layoutActiveVideo"
+                        android:id="@+id/layoutTimelineCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_card"
                         android:orientation="vertical"
+                        android:paddingStart="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp"
                         android:visibility="gone">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingBottom="8dp">
-
-                            <TextView
-                                android:id="@+id/tvFileName"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:ellipsize="middle"
-                                android:singleLine="true"
-                                android:text="video.mp4"
-                                android:textColor="@color/dubsnap_navy"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tvReplaceVideo"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:paddingStart="10dp"
-                                android:paddingTop="4dp"
-                                android:paddingBottom="4dp"
-                                android:text="Replace"
-                                android:textColor="@color/dubsnap_primary"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="215dp"
-                            android:background="#0B1020">
-
-                            <androidx.media3.ui.PlayerView
-                                android:id="@+id/playerView"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                app:show_buffering="when_playing"
-                                app:use_controller="true" />
-
-                            <TextView
-                                android:id="@+id/tvCaptionOverlay"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="bottom|center_horizontal"
-                                android:layout_marginStart="14dp"
-                                android:layout_marginEnd="14dp"
-                                android:layout_marginBottom="46dp"
-                                android:background="#CC0F172A"
-                                android:gravity="center"
-                                android:paddingStart="10dp"
-                                android:paddingTop="4dp"
-                                android:paddingEnd="10dp"
-                                android:paddingBottom="4dp"
-                                android:textColor="#FFFFFF"
-                                android:textSize="13sp"
-                                android:visibility="gone" />
-                        </FrameLayout>
-
-                        <!-- Player Quick Controls (Mute, Captions, Speed) -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnMuteToggle"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
+                            <TextView
                                 android:layout_width="0dp"
-                                android:layout_height="36dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:text="Sound On"
-                                android:textAllCaps="false"
-                                android:textSize="12sp"
-                                app:cornerRadius="10dp" />
+                                android:text="Timeline"
+                                android:textColor="@color/dubsnap_indigo"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvTimelineReadout"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:text="00:00.0 / 00:12.0"
+                                android:textColor="@color/dubsnap_muted"
+                                android:textSize="11.5sp" />
+                        </LinearLayout>
+
+                        <app.dubsnap.studio.WaveformTimelineView
+                            android:id="@+id/waveformTimeline"
+                            android:layout_width="match_parent"
+                            android:layout_height="94dp"
+                            android:layout_marginTop="4dp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="● Original"
+                                android:textColor="@color/dubsnap_primary"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:text="● Dubbed"
+                                android:textColor="@color/dubsnap_teal"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="end"
+                                android:text="Tap timeline to jump"
+                                android:textColor="@color/dubsnap_muted"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- SCRIPT & DUBBED LINES CARD (SegmentEditor.tsx parity) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_card_24"
+                        android:orientation="vertical">
+
+                        <!-- Tinted App Header Strip -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_header_strip"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="14dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="12dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Script &amp; Dubbed Lines"
+                                    android:textColor="@color/dubsnap_indigo"
+                                    android:textSize="14.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvScriptMeta"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="0 lines · Hindi (हिन्दी)"
+                                    android:textColor="@color/dubsnap_muted"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnCaptionsToggle"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="36dp"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:text="Captions On"
-                                android:textAllCaps="false"
-                                android:textSize="12sp"
-                                app:cornerRadius="10dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnSpeedToggle"
+                                android:id="@+id/btnPasteScript"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="wrap_content"
-                                android:layout_height="36dp"
+                                android:layout_height="34dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="11dp"
+                                android:paddingEnd="11dp"
+                                android:text="Paste"
+                                android:textAllCaps="false"
+                                android:textColor="@color/dubsnap_indigo_text"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="#FFFFFF"
+                                app:cornerRadius="10dp"
+                                app:strokeColor="@color/dubsnap_primary_border" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnAddLine"
+                                android:layout_width="wrap_content"
+                                android:layout_height="34dp"
                                 android:layout_marginStart="6dp"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
-                                android:minWidth="56dp"
-                                android:text="1x"
+                                android:minWidth="0dp"
+                                android:paddingStart="11dp"
+                                android:paddingEnd="11dp"
+                                android:text="+ Add Line"
                                 android:textAllCaps="false"
+                                android:textColor="#FFFFFF"
                                 android:textSize="12sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/dubsnap_teal"
                                 app:cornerRadius="10dp" />
                         </LinearLayout>
 
-                        <!-- Audio Track Switch (Original vs Dubbed) -->
-                        <com.google.android.material.button.MaterialButtonToggleGroup
-                            android:id="@+id/toggleTrackMode"
+                        <View
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            app:checkedButton="@id/btnTrackOriginal"
-                            app:selectionRequired="true"
-                            app:singleSelection="true">
+                            android:layout_height="1dp"
+                            android:background="@color/dubsnap_border" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnTrackOriginal"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="38dp"
-                                android:layout_weight="1"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:text="Original Video"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnTrackDubbed"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="38dp"
-                                android:layout_weight="1"
-                                android:enabled="false"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:text="Dubbed MP4"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-                        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-                        <!-- Progress -->
+                        <!-- Inline Paste Full Transcript Drawer (SegmentEditor.tsx parity) -->
                         <LinearLayout
-                            android:id="@+id/layoutProgress"
+                            android:id="@+id/layoutPasteDrawer"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:background="#B3EEF2FF"
                             android:orientation="vertical"
+                            android:padding="14dp"
                             android:visibility="gone">
 
                             <TextView
-                                android:id="@+id/tvProgressLabel"
+                                android:id="@+id/tvPasteHint"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Dubbing..."
+                                android:text="Paste full transcript in any language (auto-split to 00:12.0)"
                                 android:textColor="@color/dubsnap_indigo"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
-                            <com.google.android.material.progressindicator.LinearProgressIndicator
-                                android:id="@+id/progressBar"
+                            <EditText
+                                android:id="@+id/etPasteTranscript"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:max="100"
-                                app:indicatorColor="@color/dubsnap_primary"
-                                app:trackColor="@color/dubsnap_primary_soft"
-                                app:trackCornerRadius="8dp" />
+                                android:layout_marginTop="8dp"
+                                android:background="@drawable/bg_seg_orig"
+                                android:gravity="top"
+                                android:hint="Paste or type what is spoken in the video..."
+                                android:inputType="textMultiLine"
+                                android:minLines="3"
+                                android:padding="10dp"
+                                android:textColor="@color/dubsnap_navy"
+                                android:textSize="13.5sp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:gravity="end"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnCancelPaste"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="34dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:text="Cancel"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/dubsnap_secondary"
+                                    android:textSize="12sp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnApplyPaste"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="34dp"
+                                    android:layout_marginStart="6dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:paddingStart="14dp"
+                                    android:paddingEnd="14dp"
+                                    android:text="Split Into Lines"
+                                    android:textAllCaps="false"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold"
+                                    app:backgroundTint="@color/dubsnap_primary"
+                                    app:cornerRadius="10dp" />
+                            </LinearLayout>
                         </LinearLayout>
 
-                        <!-- Primary Action Buttons -->
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnDubNow"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_marginTop="10dp"
-                            android:text="Dub Video Now"
-                            android:textAllCaps="false"
-                            android:textSize="14sp"
-                            android:textStyle="bold"
-                            app:backgroundTint="@color/dubsnap_primary"
-                            app:cornerRadius="12dp" />
-
+                        <!-- Empty State A: Jewel-Tone 3-Step "How it works" Guide (SegmentEditor.tsx parity) -->
                         <LinearLayout
-                            android:id="@+id/layoutExportButtons"
+                            android:id="@+id/layoutHowItWorks"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="horizontal"
-                            android:visibility="gone">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnDownloadMp4"
-                                android:layout_width="0dp"
-                                android:layout_height="46dp"
-                                android:layout_weight="1.8"
-                                android:text="Download MP4"
-                                android:textAllCaps="false"
-                                android:textSize="13sp"
-                                android:textStyle="bold"
-                                app:backgroundTint="@color/dubsnap_emerald"
-                                app:cornerRadius="12dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnExportWav"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="46dp"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="0.8"
-                                android:text="WAV"
-                                android:textAllCaps="false"
-                                android:textColor="@color/dubsnap_amber_dark"
-                                app:cornerRadius="12dp"
-                                app:strokeColor="@color/dubsnap_amber" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnExportSrt"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="46dp"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="0.8"
-                                android:text="SRT"
-                                android:textAllCaps="false"
-                                android:textColor="@color/dubsnap_teal"
-                                app:cornerRadius="12dp"
-                                app:strokeColor="@color/dubsnap_teal_border" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Script & Dubbed Lines Card -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_card"
-                    android:orientation="vertical"
-                    android:padding="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:orientation="vertical"
+                            android:padding="18dp">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Script &amp; Dubbed Lines"
-                                android:textColor="@color/dubsnap_navy"
-                                android:textSize="15sp"
+                                android:text="How it works"
+                                android:textColor="@color/dubsnap_indigo"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <!-- Step 01 -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="32dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/bg_badge_step_1"
+                                    android:fontFamily="monospace"
+                                    android:gravity="center"
+                                    android:text="01"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Upload any video or load the demo"
+                                        android:textColor="@color/dubsnap_navy"
+                                        android:textSize="13.5sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="Supports MP4, WebM, MOV, and MKV up to 150 MB with fast chunked upload."
+                                        android:textColor="@color/dubsnap_muted"
+                                        android:textSize="12sp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- Step 02 -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="32dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/bg_badge_step_2"
+                                    android:fontFamily="monospace"
+                                    android:gravity="center"
+                                    android:text="02"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Choose language, voice, and engine"
+                                        android:textColor="@color/dubsnap_navy"
+                                        android:textSize="13.5sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="Pick from 22+ languages. Auto Failover switches to Backup Engine if Gemini hits a rate limit."
+                                        android:textColor="@color/dubsnap_muted"
+                                        android:textSize="12sp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- Step 03 -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="32dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/bg_badge_step_3"
+                                    android:fontFamily="monospace"
+                                    android:gravity="center"
+                                    android:text="03"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Preview &amp; download full MP4"
+                                        android:textColor="@color/dubsnap_navy"
+                                        android:textSize="13.5sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="Edit any dubbed line, compare Original vs Dubbed audio live, and export MP4, WAV, or SRT."
+                                        android:textColor="@color/dubsnap_muted"
+                                        android:textSize="12sp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:layout_marginTop="16dp"
+                                android:background="@color/dubsnap_surface_muted" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Have a script ready?"
+                                    android:textColor="@color/dubsnap_muted"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/tvPasteManuallyLink"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Paste script manually →"
+                                    android:textColor="@color/dubsnap_primary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Empty State B: Video loaded & 0 script lines -->
+                        <LinearLayout
+                            android:id="@+id/layoutReadyTranscribe"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="26dp"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ready to transcribe"
+                                android:textColor="@color/dubsnap_indigo"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:id="@+id/tvScriptMeta"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0 lines · Auto Engine"
+                                android:layout_marginTop="6dp"
+                                android:gravity="center"
+                                android:text="Tap Dub Video Now to automatically detect spoken lines, or paste your own script to generate a dubbed voiceover."
                                 android:textColor="@color/dubsnap_muted"
-                                android:textSize="12sp" />
+                                android:textSize="12.5sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnEmptyAddLine"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="38dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:text="Add Line"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/dubsnap_indigo"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold"
+                                    app:cornerRadius="10dp"
+                                    app:strokeColor="@color/dubsnap_primary_border" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnEmptyPasteScript"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="38dp"
+                                    android:layout_marginStart="8dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:text="Paste Script"
+                                    android:textAllCaps="false"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold"
+                                    app:backgroundTint="@color/dubsnap_primary"
+                                    app:cornerRadius="10dp" />
+                            </LinearLayout>
                         </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPasteScript"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="34dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:minWidth="0dp"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="10dp"
-                            android:text="Paste"
-                            android:textAllCaps="false"
-                            android:textSize="12sp"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddLine"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="34dp"
-                            android:layout_marginStart="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:minWidth="0dp"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="10dp"
-                            android:text="+ Line"
-                            android:textAllCaps="false"
-                            android:textSize="12sp"
-                            app:cornerRadius="10dp" />
+                        <!-- Segments List -->
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvSegments"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false" />
                     </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvEmptySegments"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:padding="18dp"
-                        android:text="Load the demo video, paste a script, or add lines to start dubbing."
-                        android:textColor="@color/dubsnap_muted"
-                        android:textSize="13sp" />
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rvSegments"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:nestedScrollingEnabled="false" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
-        <!-- HISTORY TAB -->
+        <!-- HISTORY TAB (HistoryView.tsx parity) -->
         <LinearLayout
             android:id="@+id/viewHistory"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:padding="12dp"
+            android:padding="14dp"
             android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Dubbing History"
-                android:textColor="@color/dubsnap_navy"
-                android:textSize="18sp"
+                android:text="Recent Dubs"
+                android:textColor="@color/dubsnap_indigo"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvEmptyHistory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Saved scripts and export records stored locally on your device."
+                android:textColor="@color/dubsnap_secondary"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etSearchHistory"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_seg_orig"
+                android:hint="Search file or language..."
+                android:inputType="text"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="@color/dubsnap_navy"
+                android:textSize="13.5sp"
+                android:visibility="gone" />
+
+            <!-- Colorful Empty History Card -->
+            <LinearLayout
+                android:id="@+id/layoutEmptyHistory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_history_empty"
                 android:gravity="center"
-                android:text="No dubbed projects yet. Dub a video in Studio to save it here."
-                android:textColor="@color/dubsnap_muted"
-                android:textSize="14sp" />
+                android:orientation="vertical"
+                android:padding="28dp">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_badge_step_2"
+                    android:gravity="center"
+                    android:text="🕒"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="No dubbed videos yet"
+                    android:textColor="@color/dubsnap_indigo"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:text="Dub a video or try the demo clip in the Studio. Completed scripts and language settings are saved here automatically."
+                    android:textColor="@color/dubsnap_secondary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEmptyGoStudio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="16dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="Dub First Video"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/dubsnap_primary"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvHistory"
@@ -671,34 +1595,58 @@
                 android:layout_weight="1" />
         </LinearLayout>
 
-        <!-- LANGUAGES TAB -->
+        <!-- LANGUAGES TAB (LanguagesView.tsx parity) -->
         <LinearLayout
             android:id="@+id/viewLanguages"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:padding="12dp"
+            android:padding="14dp"
             android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Supported Languages (22)"
-                android:textColor="@color/dubsnap_navy"
-                android:textSize="18sp"
+                android:text="Supported Languages"
+                android:textColor="@color/dubsnap_indigo"
+                android:textSize="22sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="All 22 languages work across Gemini AI and the unlimited Backup Engine."
+                android:textColor="@color/dubsnap_secondary"
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/etSearchLang"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_card"
-                android:hint="Search language..."
+                android:layout_height="42dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_seg_dub"
+                android:hint="Filter languages..."
                 android:inputType="text"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:textSize="14sp" />
+                android:textColor="@color/dubsnap_navy"
+                android:textSize="13.5sp" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layoutRegionChips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="horizontal"
+                    android:padding="4dp" />
+            </HorizontalScrollView>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvLanguages"
@@ -707,9 +1655,63 @@
                 android:layout_marginTop="10dp"
                 android:layout_weight="1" />
         </LinearLayout>
+
+        <!-- Zero-layout-shift Floating Status Toast (App.tsx parity) -->
+        <LinearLayout
+            android:id="@+id/layoutToast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_toast_info"
+            android:elevation="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvToastIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ℹ"
+                android:textColor="@color/dubsnap_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvNoticeBanner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:textColor="@color/dubsnap_indigo"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnDismissToast"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:gravity="center"
+                android:text="✕"
+                android:textColor="@color/dubsnap_muted"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </FrameLayout>
 
-    <!-- Native Bottom Navigation -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/dubsnap_border" />
+
+    <!-- Native Bottom App Bar (Header.tsx mobile nav parity) -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"

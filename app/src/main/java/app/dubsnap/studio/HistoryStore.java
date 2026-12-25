@@ -28,6 +28,7 @@ public class HistoryStore {
                 item.targetLang = o.optString("targetLang", "hi");
                 item.voice = o.optString("voice", "Kore");
                 item.engineUsed = o.optString("engineUsed", "Auto");
+                item.durationSec = o.optDouble("durationSec", 12.0);
                 item.segmentCount = o.optInt("segmentCount", 0);
                 item.createdAt = o.optString("createdAt", "");
                 JSONArray segs = o.optJSONArray("segments");
@@ -65,6 +66,7 @@ public class HistoryStore {
                 o.put("targetLang", item.targetLang);
                 o.put("voice", item.voice);
                 o.put("engineUsed", item.engineUsed);
+                o.put("durationSec", item.durationSec);
                 o.put("segmentCount", item.segmentCount);
                 o.put("createdAt", item.createdAt);
                 JSONArray segs = new JSONArray();

@@ -6,7 +6,7 @@
     android:layout_marginBottom="10dp"
     android:background="@drawable/bg_card"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="14dp">
 
     <TextView
         android:id="@+id/tvHistoryTitle"
@@ -15,7 +15,7 @@
         android:ellipsize="middle"
         android:singleLine="true"
         android:text="studio_walkthrough_demo.mp4"
-        android:textColor="@color/dubsnap_navy"
+        android:textColor="@color/dubsnap_indigo"
         android:textSize="14sp"
         android:textStyle="bold" />
 
@@ -23,41 +23,84 @@
         android:id="@+id/tvHistoryMeta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="English → Hindi · 3 lines"
-        android:textColor="@color/dubsnap_muted"
+        android:layout_marginTop="3dp"
+        android:text="English → Hindi · 00:12.0 · 3 lines"
+        android:textColor="@color/dubsnap_secondary"
         android:textSize="12sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/dubsnap_surface_muted" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="end"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvHistoryEngine"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Backup Engine"
+            android:textColor="@color/dubsnap_teal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReopenHistory"
-            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="32dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Open in Studio"
+            android:minWidth="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="↺ Open"
             android:textAllCaps="false"
-            android:textSize="12sp"
-            app:cornerRadius="8dp" />
+            android:textColor="#FFFFFF"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/dubsnap_primary"
+            app:cornerRadius="9dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnExportHistorySrt"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="SRT"
+            android:textAllCaps="false"
+            android:textColor="@color/dubsnap_teal_dark"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/dubsnap_teal_soft"
+            app:cornerRadius="9dp"
+            app:strokeColor="@color/dubsnap_teal_border" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDeleteHistory"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:layout_marginStart="6dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="4dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Delete"
-            android:textAllCaps="false"
-            android:textColor="@color/dubsnap_danger"
-            android:textSize="12sp" />
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="✕"
+            android:textColor="@color/dubsnap_muted"
+            android:textSize="12sp"
+            app:cornerRadius="8dp" />
     </LinearLayout>
 </LinearLayout>

@@ -1,11 +1,15 @@
 package app.dubsnap.studio;
 
 import android.text.Editable;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,6 +23,7 @@ import java.util.Locale;
 public class SegmentAdapter extends RecyclerView.Adapter<SegmentAdapter.VH> {
 
     public interface Listener {
+        void onSeekToSegment(double startSec);
         void onPlayClip(Models.DubSegment segment);
         void onRedubSegment(Models.DubSegment segment, int position);
         void onDeleteSegment(int position);
@@ -26,10 +31,20 @@ public class SegmentAdapter extends RecyclerView.Adapter<SegmentAdapter.VH> {
 
     private final List<Models.DubSegment> items;
     private final Listener listener;
+    private String activeSegmentId = null;
 
     public SegmentAdapter(List<Models.DubSegment> items, Listener listener) {
         this.items = items;
         this.listener = listener;
+    }
+
+    public void setActiveSegmentId(String segId) {
+        if ((activeSegmentId == null && segId == null)
+                || (activeSegmentId != null && activeSegmentId.equals(segId))) {
+            return;
+        }
+        activeSegmentId = segId;
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -42,22 +57,46 @@ public class SegmentAdapter extends RecyclerView.Adapter<SegmentAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
         Models.DubSegment seg = items.get(position);
-        h.tvTime.setText(String.format(Locale.US, "#%02d · %s - %s",
-                position + 1, Models.formatTimecode(seg.start), Models.formatTimecode(seg.end)));
+        boolean isActive = activeSegmentId != null && activeSegmentId.equals(seg.id);
 
-        if ("ready".equals(seg.status)) {
-            h.tvStatus.setText("Ready");
-            h.tvStatus.setTextColor(0xFF059669);
-        } else if ("pending".equals(seg.status)) {
-            h.tvStatus.setText("Working...");
-            h.tvStatus.setTextColor(0xFF4F46E5);
-        } else if ("error".equals(seg.status)) {
-            h.tvStatus.setText("Error");
-            h.tvStatus.setTextColor(0xFFE11D48);
+        if (isActive) {
+            h.layoutRoot.setBackgroundResource(R.drawable.bg_seg_active);
         } else {
-            h.tvStatus.setText("Idle");
-            h.tvStatus.setTextColor(0xFF64748B);
+            h.layoutRoot.setBackgroundColor(0xFFFFFFFF);
         }
+
+        String num = String.format(Locale.US, "%02d", position + 1);
+        String range = Models.formatTimecode(seg.start) + "–" + Models.formatTimecode(seg.end);
+        String statusWord;
+        int statusColor;
+        if ("ready".equals(seg.status)) {
+            boolean isBackup = seg.audioEngine != null && seg.audioEngine.contains("backup");
+            statusWord = isBackup ? "Backup" : "Gemini";
+            statusColor = isBackup ? 0xFFD97706 : 0xFF0D9488;
+        } else if ("pending".equals(seg.status)) {
+            statusWord = "Working...";
+            statusColor = 0xFF4F46E5;
+        } else if ("error".equals(seg.status)) {
+            statusWord = "Error";
+            statusColor = 0xFFE11D48;
+        } else {
+            statusWord = "";
+            statusColor = 0xFF64748B;
+        }
+
+        String fullMeta = num + " · " + range + (statusWord.isEmpty() ? "" : " · " + statusWord);
+        SpannableString span = new SpannableString(fullMeta);
+        span.setSpan(new ForegroundColorSpan(isActive ? 0xFF4F46E5 : 0xFF1E1B4B),
+                0, num.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (!statusWord.isEmpty()) {
+            int sIdx = fullMeta.lastIndexOf(statusWord);
+            if (sIdx >= 0) {
+                span.setSpan(new ForegroundColorSpan(statusColor),
+                        sIdx, sIdx + statusWord.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+        h.tvTime.setText(span);
+        h.tvTime.setOnClickListener(v -> listener.onSeekToSegment(seg.start));
 
         if (h.origWatcher != null) h.etOriginal.removeTextChangedListener(h.origWatcher);
         if (h.transWatcher != null) h.etTranslated.removeTextChangedListener(h.transWatcher);
@@ -71,8 +110,8 @@ public class SegmentAdapter extends RecyclerView.Adapter<SegmentAdapter.VH> {
         h.etTranslated.addTextChangedListener(h.transWatcher);
 
         boolean hasAudio = seg.audioBase64 != null && !seg.audioBase64.isEmpty();
-        h.btnPlay.setEnabled(hasAudio);
-        h.btnPlay.setAlpha(hasAudio ? 1f : 0.4f);
+        h.btnPlay.setVisibility(hasAudio ? View.VISIBLE : View.GONE);
+        h.btnRedub.setEnabled(!"pending".equals(seg.status));
 
         h.btnPlay.setOnClickListener(v -> listener.onPlayClip(seg));
         h.btnRedub.setOnClickListener(v -> {
@@ -91,15 +130,16 @@ public class SegmentAdapter extends RecyclerView.Adapter<SegmentAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        final TextView tvTime, tvStatus;
+        final LinearLayout layoutRoot;
+        final TextView tvTime;
         final EditText etOriginal, etTranslated;
         final MaterialButton btnPlay, btnRedub, btnDelete;
         TextWatcher origWatcher, transWatcher;
 
         VH(@NonNull View itemView) {
             super(itemView);
+            layoutRoot = itemView.findViewById(R.id.layoutSegRoot);
             tvTime = itemView.findViewById(R.id.tvSegTime);
-            tvStatus = itemView.findViewById(R.id.tvSegStatus);
             etOriginal = itemView.findViewById(R.id.etOriginalText);
             etTranslated = itemView.findViewById(R.id.etTranslatedText);
             btnPlay = itemView.findViewById(R.id.btnPlaySeg);
@@ -119,11 +159,8 @@ public class SegmentAdapter extends RecyclerView.Adapter<SegmentAdapter.VH> {
             this.cb = cb;
         }
 
-        @Override
-        public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-        @Override
-        public void onTextChanged(CharSequence s, int start, int before, int count) {}
+        @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+        @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
 
         @Override
         public void afterTextChanged(Editable s) {

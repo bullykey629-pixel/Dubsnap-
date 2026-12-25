@@ -55,6 +55,7 @@ public class Models {
         public String translatedText;
         public String audioBase64;
         public String audioMimeType;
+        public String audioEngine; // "gemini", "backup-tts", etc.
         public String status; // "idle", "pending", "ready", "error"
 
         public DubSegment(String id, double start, double end, String originalText) {
@@ -65,6 +66,7 @@ public class Models {
             this.translatedText = "";
             this.audioBase64 = "";
             this.audioMimeType = "audio/mpeg";
+            this.audioEngine = "";
             this.status = "idle";
         }
     }
@@ -76,6 +78,7 @@ public class Models {
         public String targetLang;
         public String voice;
         public String engineUsed;
+        public double durationSec;
         public int segmentCount;
         public String createdAt;
         public List<DubSegment> segments = new ArrayList<>();

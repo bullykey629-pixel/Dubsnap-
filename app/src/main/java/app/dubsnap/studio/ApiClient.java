@@ -2,6 +2,7 @@ package app.dubsnap.studio;
 
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
 import android.net.Uri;
 
 import org.json.JSONArray;
@@ -169,8 +170,16 @@ public class ApiClient {
     public static String uploadVideo(ContentResolver resolver, Uri videoUri, String ext, long fileSizeBytes) throws Exception {
         String safeExt = (ext == null || ext.isEmpty()) ? "mp4" : ext.replaceAll("[^a-zA-Z0-9]", "").toLowerCase();
 
-        // Single request for <= 8 MB
-        if (fileSizeBytes > 0 && fileSizeBytes <= 8L * 1024L * 1024L) {
+        if (fileSizeBytes <= 0) {
+            try (AssetFileDescriptor afd = resolver.openAssetFileDescriptor(videoUri, "r")) {
+                if (afd != null && afd.getLength() > 0) {
+                    fileSizeBytes = afd.getLength();
+                }
+            } catch (Exception ignored) {}
+        }
+
+        // Single request for <= 4 MB
+        if (fileSizeBytes > 0 && fileSizeBytes <= 4L * 1024L * 1024L) {
             URL url = new URL(resolveUrl("/api/video/upload?ext=" + URLEncoder.encode(safeExt, "UTF-8")));
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
@@ -252,6 +261,20 @@ public class ApiClient {
         return videoId;
     }
 
+    public static JSONObject transcribeAudio(
+            String audioBase64,
+            String mimeType,
+            String sourceLang,
+            String engineMode
+    ) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("audioBase64", audioBase64);
+        body.put("mimeType", (mimeType == null || mimeType.isEmpty()) ? "audio/wav" : mimeType);
+        body.put("sourceLang", sourceLang);
+        body.put("engineMode", engineMode);
+        return postJson("/api/dub/transcribe", body, 90000);
+    }
+
     public static JSONObject transcribeVideo(
             String videoId,
             String sourceLang,
@@ -262,6 +285,57 @@ public class ApiClient {
         body.put("sourceLang", sourceLang);
         body.put("engineMode", engineMode);
         return postJson("/api/dub/transcribe", body, 60000);
+    }
+
+    public interface ProgressCallback {
+        void onProgress(int percent, long downloadedBytes, long totalBytes);
+    }
+
+    public static void downloadToFile(String pathOrUrl, File outFile, ProgressCallback cb) throws Exception {
+        URL url = new URL(resolveUrl(pathOrUrl));
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        conn.setInstanceFollowRedirects(true);
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(120000);
+
+        int code = conn.getResponseCode();
+        if (code < 200 || code >= 300) {
+            String err = readStream(conn.getErrorStream());
+            conn.disconnect();
+            String msg = "Download failed (HTTP " + code + ")";
+            try {
+                msg = new JSONObject(err).optString("error", msg);
+            } catch (Exception ignored) {}
+            throw new IOException(msg);
+        }
+
+        long total = conn.getContentLengthLong();
+        long downloaded = 0L;
+        try (InputStream is = conn.getInputStream();
+             FileOutputStream fos = new FileOutputStream(outFile)) {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = is.read(buf)) != -1) {
+                fos.write(buf, 0, n);
+                downloaded += n;
+                if (cb != null && total > 0) {
+                    int pct = (int) Math.min(100L, (downloaded * 100L) / total);
+                    cb.onProgress(pct, downloaded, total);
+                }
+            }
+            fos.flush();
+        } catch (Exception e) {
+            //noinspection ResultOfMethodCallIgnored
+            outFile.delete();
+            throw e;
+        } finally {
+            conn.disconnect();
+        }
+
+        if (!outFile.exists() || outFile.length() == 0) {
+            throw new IOException("Downloaded file was empty.");
+        }
     }
 
     public static Map<String, String> translateSegments(
