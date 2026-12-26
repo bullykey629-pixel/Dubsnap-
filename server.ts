@@ -1363,12 +1363,22 @@ app.get('/api/video/download/:jobId', (req, res) => {
     res.status(206);
     res.setHeader('Content-Range', `bytes ${start}-${end}/${totalSize}`);
     res.setHeader('Content-Length', String(chunkLen));
-    fs.createReadStream(filePath, { start, end }).pipe(res);
+    const rangeStream = fs.createReadStream(filePath, { start, end });
+    rangeStream.on('error', () => {
+      if (!res.headersSent) res.status(500).json({ error: 'Failed to read video chunk.' });
+      else res.end();
+    });
+    rangeStream.pipe(res);
     return;
   }
 
   res.setHeader('Content-Length', String(totalSize));
-  fs.createReadStream(filePath).pipe(res);
+  const fullStream = fs.createReadStream(filePath);
+  fullStream.on('error', () => {
+    if (!res.headersSent) res.status(500).json({ error: 'Failed to read video file.' });
+    else res.end();
+  });
+  fullStream.pipe(res);
 });
 
 async function startServer() {

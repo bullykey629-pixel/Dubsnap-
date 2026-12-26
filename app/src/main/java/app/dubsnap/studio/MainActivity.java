@@ -1120,23 +1120,35 @@ public class MainActivity extends AppCompatActivity {
                 Models.MuxResult mux = ApiClient.muxVideo(
                         uploadedVideoId, isDemo, pickedFileName, targetLang, bgVolume, readyClips);
 
-                // Step 5: Download dubbed MP4 locally so ExoPlayer playback & Downloads save are instant
+                // Step 5: Download dubbed MP4 locally in 4 MB Range chunks (avoids Cloud Run 32 MB HTTP 500!)
                 updateProgress(91, "Caching dubbed MP4...");
                 File mp4Dir = new File(getCacheDir(), "dubbed_mp4");
                 if (!mp4Dir.exists()) //noinspection ResultOfMethodCallIgnored
                     mp4Dir.mkdirs();
                 File localMp4 = new File(mp4Dir, "dub_" + mux.jobId + ".mp4");
-                ApiClient.downloadToFile(mux.downloadUrl, localMp4, (pct, got, total) -> {
-                    int mapped = 91 + Math.round((pct / 100f) * 8f);
-                    updateProgress(mapped, "Preparing MP4 preview (" + pct + "%)...");
-                });
-                if (mux.sizeBytes <= 0 && localMp4.exists()) {
-                    mux.sizeBytes = localMp4.length();
+                String cacheErrorMsg = null;
+                boolean cachedReady = false;
+                try {
+                    ApiClient.downloadToFile(mux.downloadUrl, mux.jobId, mux.sizeBytes, localMp4, (pct, got, total) -> {
+                        int mapped = 91 + Math.round((pct / 100f) * 8f);
+                        updateProgress(mapped, "Preparing MP4 preview (" + pct + "%)...");
+                    });
+                    if (mux.sizeBytes <= 0 && localMp4.exists()) {
+                        mux.sizeBytes = localMp4.length();
+                    }
+                    cachedReady = localMp4.exists() && localMp4.length() > 0;
+                } catch (Exception dlErr) {
+                    // Keep mux result + all dubbed audio clips so user never loses completed dubbing
+                    cacheErrorMsg = dlErr.getMessage();
+                    //noinspection ResultOfMethodCallIgnored
+                    localMp4.delete();
                 }
 
                 latestMux = mux;
                 clearCachedDubbedMp4();
-                cachedDubbedMp4 = localMp4;
+                if (cachedReady) {
+                    cachedDubbedMp4 = localMp4;
+                }
 
                 String engineLabel = (usedGemini && !usedBackup) ? "Gemini AI"
                         : (usedBackup && !usedGemini) ? "Backup Engine"
@@ -1158,6 +1170,8 @@ public class MainActivity extends AppCompatActivity {
                     rec.segments.add(c);
                 }
 
+                final boolean finalCachedReady = cachedReady;
+                final String finalCacheErrorMsg = cacheErrorMsg;
                 double elapsedSec = (System.currentTimeMillis() - dubbingStartedAtMs) / 1000.0;
                 mainHandler.post(() -> {
                     historyItems.add(0, rec);
@@ -1169,18 +1183,27 @@ public class MainActivity extends AppCompatActivity {
                     layoutExportButtons.setVisibility(View.VISIBLE);
                     btnDownloadMp4.setText("⬇  Download MP4"
                             + (mux.sizeBytes > 0 ? " (" + Models.formatFileSize(mux.sizeBytes) + ")" : ""));
-                    tvExportMeta.setText("Ready: " + mux.fileName
+                    tvExportMeta.setText((finalCachedReady ? "Ready: " : "Tap Download MP4 to retry: ")
+                            + mux.fileName
                             + (mux.sizeBytes > 0 ? " · " + Models.formatFileSize(mux.sizeBytes) : ""));
                     tvExportMeta.setVisibility(View.VISIBLE);
 
-                    showDubbedTrack = true;
-                    updateTrackSwitchUi();
-                    loadCurrentTrackIntoExoPlayer(true);
+                    if (finalCachedReady) {
+                        showDubbedTrack = true;
+                        updateTrackSwitchUi();
+                        loadCurrentTrackIntoExoPlayer(true);
+                        showToast("success", String.format(Locale.US,
+                                "Dubbed in %.1fs using %s. Ready to preview & download MP4!", elapsedSec, engineLabel));
+                    } else {
+                        showDubbedTrack = false;
+                        updateTrackSwitchUi();
+                        showToast("error", "Dubbed! Preview download interrupted ("
+                                + (finalCacheErrorMsg == null ? "network error" : finalCacheErrorMsg)
+                                + "). Tap Download MP4 to retry or export WAV/SRT.");
+                    }
                     hideDubbingBannerAd();
                     refreshHistoryUi();
                     refreshSegmentsUi();
-                    showToast("success", String.format(Locale.US,
-                            "Dubbed in %.1fs using %s. Ready to preview & download MP4!", elapsedSec, engineLabel));
                 });
             } catch (Exception e) {
                 mainHandler.post(() -> {
@@ -1243,6 +1266,8 @@ public class MainActivity extends AppCompatActivity {
                 ? latestMux.fileName.trim()
                 : ("dubsnap_" + targetLang + "_" + System.currentTimeMillis() + ".mp4");
         final String downloadUrl = latestMux.downloadUrl;
+        final String jobId = latestMux.jobId;
+        final long expectedSize = latestMux.sizeBytes;
         final File existingCache = cachedDubbedMp4;
 
         btnDownloadMp4.setEnabled(false);
@@ -1256,18 +1281,23 @@ public class MainActivity extends AppCompatActivity {
                     if (!mp4Dir.exists()) //noinspection ResultOfMethodCallIgnored
                         mp4Dir.mkdirs();
                     sourceFile = new File(mp4Dir, "dl_" + System.currentTimeMillis() + ".mp4");
-                    ApiClient.downloadToFile(downloadUrl, sourceFile, null);
+                    ApiClient.downloadToFile(downloadUrl, jobId, expectedSize, sourceFile, (pct, got, total) ->
+                            mainHandler.post(() -> btnDownloadMp4.setText("⬇  Downloading " + pct + "%...")));
                     cachedDubbedMp4 = sourceFile;
                 }
                 saveFileToDownloads(sourceFile, outName, "video/mp4");
                 final long finalLen = sourceFile.length();
                 mainHandler.post(() -> {
                     btnDownloadMp4.setEnabled(true);
+                    btnDownloadMp4.setText("⬇  Download MP4 (" + Models.formatFileSize(finalLen) + ")");
+                    tvExportMeta.setText("Ready: " + outName + " · " + Models.formatFileSize(finalLen));
                     showToast("success", "Saved MP4: " + outName + " (" + Models.formatFileSize(finalLen) + ") in Downloads.");
                 });
             } catch (Exception e) {
                 mainHandler.post(() -> {
                     btnDownloadMp4.setEnabled(true);
+                    btnDownloadMp4.setText("⬇  Download MP4"
+                            + (expectedSize > 0 ? " (" + Models.formatFileSize(expectedSize) + ")" : ""));
                     showToast("error", "Download failed: " + e.getMessage());
                 });
             }

@@ -291,37 +291,230 @@ public class ApiClient {
         void onProgress(int percent, long downloadedBytes, long totalBytes);
     }
 
-    public static void downloadToFile(String pathOrUrl, File outFile, ProgressCallback cb) throws Exception {
-        URL url = new URL(resolveUrl(pathOrUrl));
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setRequestMethod("GET");
-        conn.setInstanceFollowRedirects(true);
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(120000);
+    private static final long DOWNLOAD_CHUNK_BYTES = 4L * 1024L * 1024L;
+    private static final int DOWNLOAD_MAX_ATTEMPTS = 3;
 
-        int code = conn.getResponseCode();
-        if (code < 200 || code >= 300) {
+    private static String extractJobIdFromDownloadUrl(String pathOrUrl) {
+        if (pathOrUrl == null) return null;
+        int idx = pathOrUrl.indexOf("/api/video/download/");
+        if (idx < 0) return null;
+        String rest = pathOrUrl.substring(idx + "/api/video/download/".length());
+        int q = rest.indexOf('?');
+        if (q >= 0) rest = rest.substring(0, q);
+        int s = rest.indexOf('/');
+        if (s >= 0) rest = rest.substring(0, s);
+        return rest.matches("^dub_[a-f0-9]+$") ? rest : null;
+    }
+
+    private static long fetchExportSizeBytes(String jobId) {
+        if (jobId == null || jobId.isEmpty()) return 0L;
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(resolveUrl("/api/video/info/" + URLEncoder.encode(jobId, "UTF-8")));
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(15000);
+            int code = conn.getResponseCode();
+            if (code >= 200 && code < 300) {
+                String resp = readStream(conn.getInputStream());
+                JSONObject json = new JSONObject(resp);
+                if (json.optBoolean("exists", false)) {
+                    return Math.max(0L, json.optLong("sizeBytes", 0L));
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall back to expectedSizeBytes or Content-Range probing
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return 0L;
+    }
+
+    private static long parseTotalBytesFromContentRange(String contentRange) {
+        if (contentRange == null) return 0L;
+        int slash = contentRange.lastIndexOf('/');
+        if (slash < 0 || slash >= contentRange.length() - 1) return 0L;
+        String totalStr = contentRange.substring(slash + 1).trim();
+        if ("*".equals(totalStr)) return 0L;
+        try {
+            return Long.parseLong(totalStr);
+        } catch (NumberFormatException ignored) {
+            return 0L;
+        }
+    }
+
+    private static String extractHttpErrorMessage(HttpURLConnection conn, int code) {
+        String msg = "Download failed (HTTP " + code + ")";
+        try {
             String err = readStream(conn.getErrorStream());
-            conn.disconnect();
-            String msg = "Download failed (HTTP " + code + ")";
-            try {
+            if (!err.isEmpty()) {
                 msg = new JSONObject(err).optString("error", msg);
-            } catch (Exception ignored) {}
-            throw new IOException(msg);
+            }
+        } catch (Exception ignored) {}
+        return msg;
+    }
+
+    public static void downloadToFile(String pathOrUrl, File outFile, ProgressCallback cb) throws Exception {
+        downloadToFile(pathOrUrl, null, 0L, outFile, cb);
+    }
+
+    /**
+     * Downloads a video reliably in 4 MB HTTP Range chunks (matching the web client)
+     * so Cloud Run / proxy single-response size limits (> 32 MB) never trigger HTTP 500.
+     */
+    public static void downloadToFile(
+            String pathOrUrl,
+            String jobId,
+            long expectedSizeBytes,
+            File outFile,
+            ProgressCallback cb
+    ) throws Exception {
+        String resolvedUrl = resolveUrl(pathOrUrl);
+        String resolvedJobId = (jobId != null && !jobId.isEmpty())
+                ? jobId : extractJobIdFromDownloadUrl(resolvedUrl);
+
+        long totalBytes = Math.max(0L, expectedSizeBytes);
+        if (totalBytes <= 0L && resolvedJobId != null) {
+            totalBytes = fetchExportSizeBytes(resolvedJobId);
         }
 
-        long total = conn.getContentLengthLong();
+        if (outFile.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            outFile.delete();
+        }
+
         long downloaded = 0L;
-        try (InputStream is = conn.getInputStream();
-             FileOutputStream fos = new FileOutputStream(outFile)) {
-            byte[] buf = new byte[64 * 1024];
-            int n;
-            while ((n = is.read(buf)) != -1) {
-                fos.write(buf, 0, n);
-                downloaded += n;
-                if (cb != null && total > 0) {
-                    int pct = (int) Math.min(100L, (downloaded * 100L) / total);
-                    cb.onProgress(pct, downloaded, total);
+        try (FileOutputStream fos = new FileOutputStream(outFile)) {
+            long start = 0L;
+            while (true) {
+                long end = (totalBytes > 0L)
+                        ? Math.min(totalBytes - 1L, start + DOWNLOAD_CHUNK_BYTES - 1L)
+                        : (start + DOWNLOAD_CHUNK_BYTES - 1L);
+
+                if (totalBytes > 0L && start >= totalBytes) {
+                    break;
+                }
+
+                byte[] chunkBytes = null;
+                boolean fullBodyReturned = false;
+                long probedTotal = 0L;
+                Exception lastErr = null;
+
+                for (int attempt = 1; attempt <= DOWNLOAD_MAX_ATTEMPTS; attempt++) {
+                    HttpURLConnection conn = null;
+                    try {
+                        URL url = new URL(resolvedUrl);
+                        conn = (HttpURLConnection) url.openConnection();
+                        conn.setRequestMethod("GET");
+                        conn.setInstanceFollowRedirects(true);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(90000);
+                        conn.setRequestProperty("Accept-Encoding", "identity");
+                        conn.setRequestProperty("Range", "bytes=" + start + "-" + end);
+
+                        int code = conn.getResponseCode();
+                        if (code == HttpURLConnection.HTTP_PARTIAL || code == HttpURLConnection.HTTP_OK) {
+                            String ct = conn.getContentType();
+                            if (ct != null) {
+                                String ctLower = ct.toLowerCase();
+                                if (!ctLower.contains("video/") && !ctLower.contains("octet-stream")
+                                        && !ctLower.contains("audio/") && !ctLower.contains("mp4")) {
+                                    throw new IOException("Server returned unexpected content (" + ct + ") instead of MP4.");
+                                }
+                            }
+
+                            if (code == HttpURLConnection.HTTP_PARTIAL) {
+                                probedTotal = parseTotalBytesFromContentRange(conn.getHeaderField("Content-Range"));
+                            } else {
+                                // Server ignored Range header and sent the full 200 OK body
+                                fullBodyReturned = true;
+                                long cl = conn.getContentLengthLong();
+                                if (cl > 0L) probedTotal = cl;
+                            }
+
+                            ByteArrayOutputStream bufOut = new ByteArrayOutputStream();
+                            try (InputStream is = conn.getInputStream()) {
+                                byte[] buf = new byte[64 * 1024];
+                                int n;
+                                while ((n = is.read(buf)) != -1) {
+                                    if (fullBodyReturned) {
+                                        fos.write(buf, 0, n);
+                                        downloaded += n;
+                                        long denom = (probedTotal > 0L) ? probedTotal : totalBytes;
+                                        if (cb != null && denom > 0L) {
+                                            int pct = (int) Math.min(100L, (downloaded * 100L) / denom);
+                                            cb.onProgress(pct, downloaded, denom);
+                                        }
+                                    } else {
+                                        bufOut.write(buf, 0, n);
+                                    }
+                                }
+                            }
+
+                            if (!fullBodyReturned) {
+                                chunkBytes = bufOut.toByteArray();
+                                if (chunkBytes.length == 0) {
+                                    throw new IOException("Received empty video chunk from server.");
+                                }
+                            }
+                            lastErr = null;
+                            break;
+                        }
+
+                        // Non-retryable client errors (400, 404, 416)
+                        String errMsg = extractHttpErrorMessage(conn, code);
+                        if (code >= 400 && code < 500 && code != 408 && code != 429) {
+                            throw new IOException(errMsg);
+                        }
+                        lastErr = new IOException(errMsg);
+                    } catch (IOException e) {
+                        lastErr = e;
+                        // Stop retrying immediately on permanent 404/400/unexpected content messages
+                        String m = e.getMessage() == null ? "" : e.getMessage();
+                        if (m.contains("HTTP 404") || m.contains("expired or not found") || m.contains("unexpected content")) {
+                            break;
+                        }
+                    } finally {
+                        if (conn != null) conn.disconnect();
+                    }
+
+                    if (attempt < DOWNLOAD_MAX_ATTEMPTS) {
+                        try {
+                            Thread.sleep(350L * attempt);
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                            break;
+                        }
+                    }
+                }
+
+                if (lastErr != null) {
+                    throw lastErr;
+                }
+
+                if (probedTotal > 0L && totalBytes <= 0L) {
+                    totalBytes = probedTotal;
+                }
+
+                if (fullBodyReturned) {
+                    break;
+                }
+
+                if (chunkBytes != null) {
+                    fos.write(chunkBytes);
+                    downloaded += chunkBytes.length;
+                    start += chunkBytes.length;
+                    if (cb != null && totalBytes > 0L) {
+                        int pct = (int) Math.min(100L, (downloaded * 100L) / totalBytes);
+                        cb.onProgress(pct, downloaded, totalBytes);
+                    }
+                    // If server returned fewer bytes than requested and total size is unknown, we reached EOF
+                    if (totalBytes <= 0L && chunkBytes.length < DOWNLOAD_CHUNK_BYTES) {
+                        break;
+                    }
+                } else {
+                    throw new IOException("Download failed while fetching video chunk.");
                 }
             }
             fos.flush();
@@ -329,12 +522,16 @@ public class ApiClient {
             //noinspection ResultOfMethodCallIgnored
             outFile.delete();
             throw e;
-        } finally {
-            conn.disconnect();
         }
 
-        if (!outFile.exists() || outFile.length() == 0) {
+        if (!outFile.exists() || outFile.length() == 0L) {
             throw new IOException("Downloaded file was empty.");
+        }
+        if (totalBytes > 0L && outFile.length() < (long) (totalBytes * 0.98)) {
+            long got = outFile.length();
+            //noinspection ResultOfMethodCallIgnored
+            outFile.delete();
+            throw new IOException("Incomplete download (" + got + " of " + totalBytes + " bytes). Please retry.");
         }
     }
 
