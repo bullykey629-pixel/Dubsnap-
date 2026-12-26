@@ -1,5 +1,5 @@
 {
-  "packageId": "app.dubsnap.studio",
+  "packageId": "com.dubsnap.app",
   "host": "dubsnap-1.ai.studio",
   "name": "DubSnap — Video Dubbing Studio",
   "launcherName": "DubSnap",

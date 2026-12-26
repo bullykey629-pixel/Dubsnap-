@@ -1,4 +1,4 @@
-package app.dubsnap.studio;
+package com.dubsnap.app;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;

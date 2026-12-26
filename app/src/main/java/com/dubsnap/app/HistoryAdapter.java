@@ -1,4 +1,4 @@
-package app.dubsnap.studio;
+package com.dubsnap.app;
 
 import android.view.LayoutInflater;
 import android.view.View;

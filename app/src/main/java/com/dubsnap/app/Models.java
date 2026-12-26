@@ -1,4 +1,4 @@
-package app.dubsnap.studio;
+package com.dubsnap.app;
 
 import java.util.ArrayList;
 import java.util.Arrays;

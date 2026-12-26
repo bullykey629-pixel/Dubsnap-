@@ -1,5 +1,5 @@
 {
-  "appId": "app.dubsnap.studio",
+  "appId": "com.dubsnap.app",
   "appName": "DubSnap",
   "webDir": "dist",
   "server": {

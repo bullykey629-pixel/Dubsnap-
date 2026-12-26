@@ -1041,7 +1041,7 @@
                                 android:textSize="11.5sp" />
                         </LinearLayout>
 
-                        <app.dubsnap.studio.WaveformTimelineView
+                        <com.dubsnap.app.WaveformTimelineView
                             android:id="@+id/waveformTimeline"
                             android:layout_width="match_parent"
                             android:layout_height="94dp"
