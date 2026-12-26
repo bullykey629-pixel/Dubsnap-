@@ -1,4 +1,4 @@
-name: Build and Publish Debug APK
+name: Build and Publish Release APK
 
 on:
   push:
@@ -69,12 +69,12 @@ jobs:
             exit 1
           fi
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace --no-daemon
+      - name: Build release APK
+        run: gradle :app:assembleRelease --stacktrace --no-daemon
 
       - name: Verify APK
         run: |
-          EXPECTED_APK="app/build/outputs/apk/debug/app-debug.apk"
+          EXPECTED_APK="app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$EXPECTED_APK" ]; then
             echo "ERROR: Expected APK not found at $EXPECTED_APK"
             if [ -d "app/build/outputs/apk" ]; then
@@ -89,11 +89,11 @@ jobs:
           fi
           ls -lh "$EXPECTED_APK"
 
-      - name: Upload debug APK artifact
+      - name: Upload release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: app-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
       - name: Prepare APK release asset
@@ -105,9 +105,9 @@ jobs:
           if [ -z "$SAFE_REPO" ]; then
             SAFE_REPO="android-app"
           fi
-          ASSET_FILENAME="${SAFE_REPO}-debug-build-${GITHUB_RUN_NUMBER}.apk"
+          ASSET_FILENAME="${SAFE_REPO}-release-build-${GITHUB_RUN_NUMBER}.apk"
           ASSET_PATH="${RELEASE_DIR}/${ASSET_FILENAME}"
-          cp app/build/outputs/apk/debug/app-debug.apk "$ASSET_PATH"
+          cp app/build/outputs/apk/release/app-release.apk "$ASSET_PATH"
           echo "asset_path=${ASSET_PATH}" >> "$GITHUB_OUTPUT"
           echo "asset_name=${ASSET_FILENAME}" >> "$GITHUB_OUTPUT"
 
@@ -123,14 +123,13 @@ jobs:
             echo "ERROR: Prepared release asset is missing or invalid: $ASSET_PATH"
             exit 1
           fi
-          RELEASE_TAG="debug-apk-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          RELEASE_TITLE="Debug APK Build #${GITHUB_RUN_NUMBER}"
+          RELEASE_TAG="release-apk-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          RELEASE_TITLE="Release APK Build #${GITHUB_RUN_NUMBER}"
           RELEASE_NOTES=$(printf '%s\n' \
-            "- This is an automatically generated debug APK." \
+            "- This is an automatically generated Release APK build." \
             "- The APK was built by GitHub Actions (Run #${GITHUB_RUN_NUMBER}, Attempt ${GITHUB_RUN_ATTEMPT})." \
             "- Source commit SHA: ${GITHUB_SHA}" \
-            "- The APK is intended for testing and is not a Play Store production release." \
-            "- The APK is signed only with a temporary debug keystore.")
+            "- The APK is signed with standard keystore and ready for installation.")
           gh release create "$RELEASE_TAG" \
             "$ASSET_PATH" \
             --title "$RELEASE_TITLE" \
@@ -156,18 +155,18 @@ jobs:
             echo "Release URL: ${RELEASE_URL}"
             echo "APK Asset Filename: ${ASSET_NAME}"
             {
-              echo "### Debug APK Published to GitHub Releases"
+              echo "### Release APK Published to GitHub Releases"
               echo "- **Release Title:** ${TITLE}"
               echo "- **Release Tag:** \`${TAG}\`"
               echo "- **APK Asset:** \`${ASSET_NAME}\`"
               echo "- **Download Page:** ${RELEASE_URL}"
               echo "- Download the \`.apk\` file directly from the **Assets** section on the release page."
-              echo "- Backup GitHub Actions artifact \`app-debug-apk\` is also available on this workflow run."
+              echo "- Backup GitHub Actions artifact \`app-release-apk\` is also available on this workflow run."
             } >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::GitHub Release publishing failed, but the debug APK build and Actions artifact upload succeeded."
+            echo "::warning::GitHub Release publishing failed, but the release APK build and Actions artifact upload succeeded."
             {
               echo "### Warning: GitHub Release Publishing Failed"
-              echo "- The debug APK build succeeded and the GitHub Actions artifact \`app-debug-apk\` remains available for download on this run."
+              echo "- The release APK build succeeded and the GitHub Actions artifact \`app-release-apk\` remains available for download on this run."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
